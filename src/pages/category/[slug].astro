@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import ItemCard from '../../components/ItemCard.astro';
+import { getItems, getCategories } from '../../lib/catalog';
+import type { Category } from '../../data/categories';
+import type { Item } from '../../data/items';
+import { availableShops, itemTitle } from '../../lib/format';
+import { hasRealPhoto } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const items = await getItems();
+  const cats = getCategories(items);
+  return cats.map((category) => ({
+    params: { slug: category.slug },
+    props: { category, items: items.filter((i) => i.category === category.slug) },
+  }));
+}
+
+interface Props {
+  category: Category;
+  items: Item[];
+}
+
+const { category, items } = Astro.props;
+
+const brands = [...new Set(items.map((i) => i.brand))].sort((a, b) => a.localeCompare(b));
+const shopIds: Array<'tapri' | 'spillow' | 'kaza'> = ['tapri', 'spillow', 'kaza'];
+const shopLabels: Record<string, string> = { tapri: 'Tapri', spillow: 'Spillow', kaza: 'Kaza' };
+
+// Note the photo state so the user can see which items still need a real photo.
+const missingPhotos = items.filter((i) => !hasRealPhoto(i)).length;
+---
+
+<Base
+  title={`${category.name} — SK Electronics`}
+  description={`${category.name} at SK Electronics in Tapri, Spillow and Kaza. ${category.blurb}. Pick a shop and book on WhatsApp or by phone.`}
+>
+  <div class="container">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="/">Home</a></li>
+        <li aria-current="page">{category.name}</li>
+      </ol>
+    </nav>
+
+    <header class="page-head" style="padding-top: 0;">
+      <h1>{category.name}</h1>
+      <p>{category.blurb}</p>
+    </header>
+
+    {category.subcategories.length > 0 && (
+      <p class="muted" style="margin: 0 0 22px; font-size: 0.88rem;">
+        We stock: {category.subcategories.join(' · ')}
+      </p>
+    )}
+
+    {items.length === 0 ? (
+      <div class="empty-state">
+        <h2>Items for this category are coming soon</h2>
+        <p>
+          New stock is added every week. Call or message a shop to ask what is in stock now.
+        </p>
+        <a class="btn" href="/shops/">Find a shop</a>
+      </div>
+    ) : (
+      <>
+        <div class="filters" data-filters>
+          {brands.length > 0 && (
+            <div class="filter-row" data-filter-group="brand">
+              <span class="search-label">Brand</span>
+              <button type="button" class="chip" data-value="" aria-pressed="true">All</button>
+              {brands.map((b) => (
+                <button type="button" class="chip" data-value={b} aria-pressed="false">{b}</button>
+              ))}
+            </div>
+          )}
+          <div class="filter-row" data-filter-group="price">
+            <span class="search-label">Price</span>
+            <button type="button" class="chip" data-value="" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-value="low" aria-pressed="false">Under ₹20,000</button>
+            <button type="button" class="chip" data-value="mid" aria-pressed="false">₹20,000 – ₹50,000</button>
+            <button type="button" class="chip" data-value="high" aria-pressed="false">Above ₹50,000</button>
+          </div>
+          <div class="filter-row" data-filter-group="shop">
+            <span class="search-label">Shop</span>
+            <button type="button" class="chip" data-value="" aria-pressed="true">All</button>
+            {shopIds.map((id) => (
+              <button type="button" class="chip" data-value={id} aria-pressed="false">{shopLabels[id]}</button>
+            ))}
+          </div>
+        </div>
+
+        <p class="results-count" data-count aria-live="polite">{items.length} items</p>
+
+        <div class="item-grid" id="item-grid" data-reveal>
+          {items.map((item) => (
+            <ItemCard item={item} />
+          ))}
+        </div>
+
+        {missingPhotos > 0 && (
+          <p class="muted" style="margin: 22px 0 0; font-size: 0.82rem;">
+            {missingPhotos} of {items.length} items show a placeholder image. Add a photo named
+            after the item ID to <code>public/images/items/</code>.
+          </p>
+        )}
+      </>
+    )}
+  </div>
+</Base>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  if (filters) {
+    const cards = [...document.querySelectorAll<HTMLElement>('#item-grid .item-card')];
+    const count = document.querySelector<HTMLElement>('[data-count]');
+    const state: Record<string, string> = { brand: '', price: '', shop: '' };
+
+    const apply = () => {
+      let shown = 0;
+      for (const card of cards) {
+        const priceRaw = card.dataset.price ?? '';
+        const price = priceRaw === '' ? null : Number(priceRaw);
+        const shops = (card.dataset.shops ?? '').split(' ').filter(Boolean);
+        let ok = true;
+
+        if (state.brand && card.dataset.brand !== state.brand) ok = false;
+        if (ok && state.shop && !shops.includes(state.shop)) ok = false;
+        if (ok && state.price) {
+          if (price === null) ok = false;
+          else if (state.price === 'low' && !(price < 20000)) ok = false;
+          else if (state.price === 'mid' && !(price >= 20000 && price < 50000)) ok = false;
+          else if (state.price === 'high' && !(price >= 50000)) ok = false;
+        }
+
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      }
+      if (count) count.textContent = `${shown} of ${cards.length} items`;
+    };
+
+    for (const group of filters.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+      const key = group.dataset.filterGroup!;
+      group.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button.chip');
+        if (!btn) return;
+        state[key] = btn.dataset.value ?? '';
+        for (const b of group.querySelectorAll<HTMLButtonElement>('button.chip')) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        }
+        apply();
+      });
+    }
+  }
+</script>

@@ -1,0 +1,32 @@
+---
+import type { Item } from '../data/items';
+import { itemPhotoUrl } from '../lib/images';
+import { formatPrice, availabilityLine, itemTitle, availableShops } from '../lib/format';
+
+interface Props {
+  item: Item;
+}
+
+const { item } = Astro.props;
+const photo = itemPhotoUrl(item);
+const shops = availableShops(item).join(' ');
+---
+
+<a
+  class="item-card"
+  href={`/item/${item.id}/`}
+  data-brand={item.brand}
+  data-price={item.price ?? ''}
+  data-shops={shops}
+>
+  <div class="item-media">
+    <img src={photo} alt={`${item.brand} ${itemTitle(item)}`} loading="lazy" width="800" height="600" />
+  </div>
+  <div class="item-body">
+    <p class="item-brand">{item.brand}</p>
+    <h3 class="item-name">{item.model}</h3>
+    {item.variant && <p class="item-variant">{item.variant}</p>}
+    <p class="item-price">{formatPrice(item.price)}</p>
+    <p class="item-avail">{availabilityLine(item)}</p>
+  </div>
+</a>

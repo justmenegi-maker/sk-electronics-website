@@ -455,7 +455,8 @@ button {
 
 /* ---------- Hero ---------- */
 .hero {
-  padding: clamp(44px, 8vw, 88px) 0 clamp(24px, 4vw, 40px);
+  padding-top: clamp(44px, 8vw, 88px);
+  padding-bottom: clamp(24px, 4vw, 40px);
   text-align: center;
 }
 
@@ -512,7 +513,8 @@ button {
 
 /* ---------- Sections ---------- */
 .section {
-  padding: clamp(28px, 4.5vw, 48px) 0;
+  padding-top: clamp(28px, 4.5vw, 48px);
+  padding-bottom: clamp(28px, 4.5vw, 48px);
   scroll-margin-top: 110px;
 }
 
@@ -1428,6 +1430,14 @@ dialog.book-dialog::backdrop {
     grid-area: search;
     justify-self: stretch;
     max-width: none;
+    position: static;
+  }
+
+  /* On phones the dropdown spans the header width, not just the input. */
+  .search-panel {
+    left: 14px;
+    right: 14px;
+    top: calc(100% + 8px);
   }
 
   .nav {

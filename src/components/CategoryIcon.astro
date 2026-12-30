@@ -1,0 +1,51 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<svg class="cat-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {slug === 'mobiles' && (
+    <>
+      <rect x="14" y="6" width="20" height="36" rx="5" />
+      <line x1="21" y1="12" x2="27" y2="12" />
+      <line x1="21" y1="36" x2="27" y2="36" />
+    </>
+  )}
+  {slug === 'audio' && (
+    <>
+      <path d="M9 28v-4a15 15 0 0 1 30 0v4" />
+      <rect x="6" y="27" width="9" height="14" rx="4" />
+      <rect x="33" y="27" width="9" height="14" rx="4" />
+    </>
+  )}
+  {slug === 'power' && (
+    <>
+      <rect x="15" y="8" width="18" height="32" rx="4" />
+      <line x1="20" y1="4" x2="28" y2="4" />
+      <path d="M25 16l-3 8h5l-3 8" />
+    </>
+  )}
+  {slug === 'accessories' && (
+    <>
+      <rect x="13" y="8" width="22" height="32" rx="6" />
+      <rect x="18" y="13" width="7" height="7" rx="2" />
+      <path d="M18 30h12" />
+    </>
+  )}
+  {slug === 'appliances' && (
+    <>
+      <rect x="9" y="8" width="30" height="32" rx="4" />
+      <circle cx="24" cy="27" r="8" />
+      <line x1="14" y1="15" x2="18" y2="15" />
+      <line x1="21" y1="15" x2="25" y2="15" />
+    </>
+  )}
+  {!['mobiles', 'audio', 'power', 'accessories', 'appliances'].includes(slug) && (
+    <>
+      <rect x="8" y="8" width="32" height="32" rx="6" />
+      <path d="M17 24h14" />
+    </>
+  )}
+</svg>

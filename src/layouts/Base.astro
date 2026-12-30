@@ -1,0 +1,100 @@
+---
+import '../styles/global.css';
+import SearchBar from '../components/SearchBar.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  current?: string;
+}
+
+const {
+  title,
+  description = 'SK Electronics in Tapri, Spillow and Kaza. Browse mobiles and electronics, pick a shop and book on WhatsApp or by phone. Pick up at the shop.',
+  current = '',
+} = Astro.props;
+
+const nav = [
+  { id: 'home', href: '/', label: 'Home' },
+  { id: 'offers', href: '/offers/', label: 'Offers' },
+  { id: 'repair', href: '/repair/', label: 'Repair' },
+  { id: 'shops', href: '/shops/', label: 'Shops' },
+  { id: 'about', href: '/about/', label: 'About' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+    <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="logo" href="/" aria-label="SK Electronics — home">
+          <img src="/images/logo.svg" alt="" width="28" height="28" />
+          <span>SK Electronics</span>
+        </a>
+        <SearchBar />
+        <nav class="nav" aria-label="Main">
+          {nav.map((l) => (
+            <a href={l.href} aria-current={current === l.id ? 'page' : undefined}>{l.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="footer-brand" href="/">
+          <img src="/images/logo.svg" alt="" width="22" height="22" />
+          <span>SK Electronics</span>
+        </a>
+        <div class="footer-links">
+          {nav.map((l) => (
+            <a href={l.href}>{l.label}</a>
+          ))}
+        </div>
+        <p class="footer-note">
+          No online payment and no home delivery. Pick up your item at the shop. A booking is
+          confirmed only after the shop replies.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && 'IntersectionObserver' in window && revealEls.length > 0) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                (entry.target as HTMLElement).classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.04 },
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>

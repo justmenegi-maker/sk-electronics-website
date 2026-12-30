@@ -1,0 +1,195 @@
+<div class="search" role="search" data-search>
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+    </svg>
+    <input
+      id="site-search"
+      type="search"
+      placeholder="Search items, brands and categories"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="Search items, brands and categories"
+      aria-controls="search-panel"
+      aria-expanded="false"
+      role="combobox"
+      aria-autocomplete="list"
+    />
+  </div>
+  <div class="search-panel" id="search-panel" hidden>
+    <div class="search-group">
+      <p class="search-label">Category</p>
+      <div class="chips" data-chips="category"></div>
+    </div>
+    <div class="search-group">
+      <p class="search-label">Brand</p>
+      <div class="chips" data-chips="brand"></div>
+    </div>
+    <p class="search-empty" data-empty hidden>No items match. Try another word or filter.</p>
+    <ul class="search-results" data-results></ul>
+  </div>
+</div>
+
+<script>
+  interface IndexItem {
+    id: string;
+    title: string;
+    brand: string;
+    category: string;
+    categoryName: string;
+    priceText: string;
+    avail: string;
+    text: string;
+  }
+  interface SearchIndex {
+    categories: { slug: string; name: string }[];
+    brands: string[];
+    items: IndexItem[];
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-search]');
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('#site-search')!;
+    const panel = root.querySelector<HTMLElement>('#search-panel')!;
+    const resultsEl = root.querySelector<HTMLUListElement>('[data-results]')!;
+    const emptyEl = root.querySelector<HTMLElement>('[data-empty]')!;
+    const catChipsEl = root.querySelector<HTMLElement>('[data-chips="category"]')!;
+    const brandChipsEl = root.querySelector<HTMLElement>('[data-chips="brand"]')!;
+
+    let index: SearchIndex | null = null;
+    let loading: Promise<void> | null = null;
+    let activeCat = '';
+    let activeBrand = '';
+
+    const escapeHtml = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    function makeChip(label: string, value: string, group: 'category' | 'brand'): HTMLButtonElement {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = label;
+      b.dataset.value = value;
+      b.setAttribute('aria-pressed', value === '' ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        if (group === 'category') activeCat = value;
+        else activeBrand = value;
+        for (const chip of root!.querySelectorAll<HTMLButtonElement>(`[data-chips="${group}"] .chip`)) {
+          chip.setAttribute('aria-pressed', chip.dataset.value === value ? 'true' : 'false');
+        }
+        render();
+        input.focus();
+      });
+      return b;
+    }
+
+    function buildChips(data: SearchIndex) {
+      catChipsEl.replaceChildren();
+      catChipsEl.appendChild(makeChip('All', '', 'category'));
+      for (const c of data.categories) catChipsEl.appendChild(makeChip(c.name, c.slug, 'category'));
+
+      brandChipsEl.replaceChildren();
+      brandChipsEl.appendChild(makeChip('All', '', 'brand'));
+      for (const b of data.brands) brandChipsEl.appendChild(makeChip(b, b, 'brand'));
+      brandChipsEl.closest('.search-group')?.removeAttribute('hidden');
+    }
+
+    async function load() {
+      if (index) return;
+      if (!loading) {
+        loading = fetch('/search-index.json')
+          .then((r) => r.json())
+          .then((data: SearchIndex) => {
+            index = data;
+            buildChips(data);
+          })
+          .catch(() => {
+            loading = null;
+          });
+      }
+      await loading;
+    }
+
+    function render() {
+      if (!index) return;
+      const raw = input.value.trim().toLowerCase();
+      const words = raw.split(/\s+/).filter(Boolean);
+
+      const matches = index.items.filter((item) => {
+        if (activeCat && item.category !== activeCat) return false;
+        if (activeBrand && item.brand !== activeBrand) return false;
+        if (words.length === 0) return activeCat !== '' || activeBrand !== '';
+        return words.every((w) => item.text.includes(w));
+      });
+
+      const shown = matches.slice(0, 8);
+      resultsEl.innerHTML = shown
+        .map(
+          (item) => `<li><a href="/item/${escapeHtml(item.id)}/">
+            <span><span class="sr-name">${escapeHtml(item.title)}</span><span class="sr-meta">${escapeHtml(item.brand)} · ${escapeHtml(item.categoryName)} · ${escapeHtml(item.avail)}</span></span>
+            <span class="sr-price">${escapeHtml(item.priceText)}</span>
+          </a></li>`,
+        )
+        .join('');
+
+      const hasQuery = raw !== '' || activeCat !== '' || activeBrand !== '';
+      emptyEl.hidden = !(hasQuery && matches.length === 0);
+      if (!hasQuery) {
+        emptyEl.hidden = false;
+        emptyEl.textContent = 'Type to search, or pick a category or brand.';
+      } else if (matches.length > 0) {
+        emptyEl.hidden = true;
+      } else {
+        emptyEl.textContent = 'No items match. Try another word or filter.';
+      }
+      if (shown.length === 0 && !hasQuery) {
+        resultsEl.innerHTML = '';
+      }
+    }
+
+    function openPanel() {
+      panel.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function closePanel() {
+      panel.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      emptyEl.hidden = true;
+    }
+
+    input.addEventListener('focus', async () => {
+      await load();
+      openPanel();
+      render();
+    });
+
+    input.addEventListener('input', async () => {
+      await load();
+      openPanel();
+      render();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePanel();
+        input.blur();
+      } else if (e.key === 'Enter') {
+        const first = resultsEl.querySelector<HTMLAnchorElement>('a');
+        if (first && !panel.hidden) {
+          e.preventDefault();
+          window.location.href = first.href;
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target as Node)) closePanel();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) closePanel();
+    });
+  }
+</script>

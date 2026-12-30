@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+
+const steps = [
+  {
+    title: 'Tap “Book this item”',
+    text: 'Open the item page and tap the Book button.',
+  },
+  {
+    title: 'Choose a shop',
+    text: 'Pick Tapri, Spillow or Kaza. If you allow location, the site suggests the nearest shop.',
+  },
+  {
+    title: 'Send a WhatsApp message or call',
+    text: 'WhatsApp opens with a ready message, like “I want to book iPhone 17, 256 GB at your Spillow shop.” A Call button sits beside it.',
+  },
+  {
+    title: 'Wait for the shop reply',
+    text: 'Staff check stock and reply with the price and the pickup date.',
+  },
+];
+---
+
+<Base
+  title="About — SK Electronics"
+  description="About SK Electronics in Tapri, Spillow and Kaza, and how booking works."
+  current="about"
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>About SK Electronics</h1>
+      <p>Your mobile and electronics shop in Kinnaur.</p>
+    </header>
+
+    <div class="prose" data-reveal>
+      <p>
+        SK Electronics sells mobiles, audio products, chargers, cables, mobile accessories and home
+        appliances. We have three shops in Kinnaur: Tapri, Spillow and Kaza.
+      </p>
+      <p>
+        We do not offer online payment and we do not deliver to your home. You choose the item and
+        the shop here, book on WhatsApp or by phone, and collect it from the shop.
+      </p>
+    </div>
+
+    <section class="section" data-reveal>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">How booking works</h2>
+          <p class="section-sub">Four small steps.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="info-band" style="margin-top: 18px;">
+        A booking is confirmed only after the shop replies. The shop confirms the final price,
+        stock and pickup date.
+      </p>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Questions?</h2>
+          <p class="section-sub">Call or visit any of our shops.</p>
+        </div>
+      </div>
+      <a class="btn" href="/shops/">See shop details</a>
+    </section>
+  </div>
+</Base>

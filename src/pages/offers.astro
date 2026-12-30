@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import { getItems, getCategories } from '../lib/catalog';
+import { site } from '../data/site';
+import { formatPrice, itemTitle } from '../lib/format';
+
+const items = await getItems();
+const cats = getCategories(items);
+const itemById = (id: string) => items.find((i) => i.id === id);
+
+const formatDate = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const itemCategoryName = (slug: string) => cats.find((c) => c.slug === slug)?.name ?? slug;
+---
+
+<Base
+  title="Offers — SK Electronics"
+  description="Current offers at SK Electronics in Tapri, Spillow and Kaza, with end dates."
+  current="offers"
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>Offers</h1>
+      <p>Current offers in our shops. Each offer shows the date it ends.</p>
+    </header>
+
+    {site.offers.length === 0 ? (
+      <div class="empty-state" data-reveal>
+        <h2>No current offers</h2>
+        <p>
+          There are no running offers right now. Ask at a shop or check new arrivals for the latest
+          stock.
+        </p>
+        <a class="btn" href="/#new-arrivals">See new arrivals</a>
+      </div>
+    ) : (
+      <div class="shop-grid">
+        {site.offers.map((offer) => {
+          const item = offer.itemId ? itemById(offer.itemId) : undefined;
+          return (
+            <article class="shop-card" data-reveal>
+              <p class="eyebrow" style="margin: 0;">Offer</p>
+              <h3>{offer.title}</h3>
+              <p>{offer.text}</p>
+              {item && (
+                <p>
+                  {item.brand} {itemTitle(item)} · {formatPrice(item.price)} ·{' '}
+                  {itemCategoryName(item.category)}
+                </p>
+              )}
+              <p><strong>Ends:</strong> {formatDate(offer.ends)}</p>
+              {item && (
+                <div class="shop-actions">
+                  <a class="btn btn-secondary" href={`/item/${item.id}/`}>See the item</a>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    )}
+
+    <p class="info-band" style="margin-top: 24px;">
+      Offers apply while stock lasts. Call or message the shop to check the current price and
+      stock.
+    </p>
+  </div>
+</Base>

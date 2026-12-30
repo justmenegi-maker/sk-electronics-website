@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, whatsappLink, telLink } from '../data/site';
+
+const repairWa = whatsappLink(site.repairPhone, 'Hello SK Electronics, I need help with a repair.');
+const repairCall = telLink(site.repairPhone);
+---
+
+<Base
+  title="Repair — SK Electronics"
+  description="Phone repair at SK Electronics, Tapri. Screen, battery, charging port and software help. Call the Tapri repair number."
+  current="repair"
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>Repair</h1>
+      <p>We repair mobiles at our Tapri shop. Check the service and call the repair number.</p>
+    </header>
+
+    <section class="section" style="padding-top: 0;" data-reveal>
+      <div class="shop-grid">
+        {site.repairServices.map((s) => (
+          <div class="shop-card">
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="info-band">
+        <h2 style="margin: 0 0 8px; color: var(--text); font-size: 1.35rem; letter-spacing: -0.02em;">
+          Tapri repair number
+        </h2>
+        <p style="margin: 0 0 14px;">{site.repairNote}</p>
+        {repairCall || repairWa ? (
+          <div class="shop-actions" style="margin-top: 0;">
+            {repairWa && (
+              <a class="btn" href={repairWa} target="_blank" rel="noopener">WhatsApp repair</a>
+            )}
+            {repairCall && (
+              <a class="btn btn-secondary" href={repairCall}>Call the repair shop</a>
+            )}
+          </div>
+        ) : (
+          <p style="margin: 0;">The repair number is coming soon. Please ask at the Tapri shop.</p>
+        )}
+      </div>
+    </section>
+
+    <p class="muted" style="font-size: 0.86rem;">
+      Repair cost and time are confirmed by the shop before work starts. Back up your data first.
+    </p>
+  </div>
+</Base>

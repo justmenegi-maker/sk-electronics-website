@@ -1,0 +1,256 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getItems, getCategories } from '../../lib/catalog';
+import type { Item } from '../../data/items';
+import { site } from '../../data/site';
+import {
+  formatPrice,
+  itemTitle,
+  stockText,
+  stockClass,
+  availabilityLine,
+} from '../../lib/format';
+import { itemPhotoUrl } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const items = await getItems();
+  return items.map((item) => ({
+    params: { id: item.id },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: Item;
+}
+
+const { item } = Astro.props;
+const items = await getItems();
+const cats = getCategories(items);
+const category = cats.find((c) => c.slug === item.category);
+const categoryName = category?.name ?? item.category;
+const photo = itemPhotoUrl(item);
+const title = itemTitle(item);
+
+const description = `${item.brand} ${title} at SK Electronics. ${formatPrice(item.price)}. Check stock at Tapri, Spillow and Kaza and book on WhatsApp or by phone.`;
+---
+
+<Base title={`${item.brand} ${title} — SK Electronics`} description={description}>
+  <div class="container">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="/">Home</a></li>
+        <li><a href={`/category/${item.category}/`}>{categoryName}</a></li>
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+
+    <article class="item-detail" data-reveal>
+      <div class="item-gallery">
+        <img src={photo} alt={`${item.brand} ${title}`} width="800" height="800" />
+      </div>
+
+      <div class="item-info">
+        <p class="item-brand">{item.brand}</p>
+        <h1>{item.model}</h1>
+        {item.variant && <p class="item-variant">{item.variant}</p>}
+        {item.subcategory && <p class="item-variant">{categoryName} · {item.subcategory}</p>}
+
+        <div class="price-row">
+          <span class="price">{formatPrice(item.price)}</span>
+          {item.mrp != null && item.mrp > 0 && (
+            <span class="muted">MRP {formatPrice(item.mrp)}</span>
+          )}
+        </div>
+        <p class="price-note">Final price and pickup date are confirmed by the shop.</p>
+
+        {item.features.length > 0 && (
+          <ul class="feature-list">
+            {item.features.slice(0, 3).map((f) => (
+              <li>{f}</li>
+            ))}
+          </ul>
+        )}
+
+        <div class="detail-block">
+          <h2>Warranty</h2>
+          <p style="margin: 0; font-size: 0.94rem;">{item.warranty || 'Ask at the shop.'}</p>
+        </div>
+
+        <div class="detail-block">
+          <h2>Stock by shop</h2>
+          <ul class="stock-list">
+            {site.shops.map((shop) => {
+              const st = item.stock[shop.id];
+              return (
+                <li>
+                  <span>{shop.name} shop</span>
+                  <span class={`status ${stockClass[st]}`}>{stockText[st]}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <p class="muted" style="margin: 10px 0 0; font-size: 0.82rem;">{availabilityLine(item)}</p>
+        </div>
+
+        <div class="detail-block book-box">
+          <button class="btn btn-block" type="button" id="book-btn">Book this item</button>
+          <p class="book-note">
+            Choose a shop and send a ready message on WhatsApp, or call the shop. A booking is
+            confirmed only after the shop replies.
+          </p>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <dialog class="book-dialog" id="book-dialog" aria-labelledby="book-title" data-title={title}>
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 id="book-title">Book this item</h2>
+        <button type="button" class="dialog-close" data-close aria-label="Close">×</button>
+      </div>
+      <p class="dialog-sub">{item.brand} {title}</p>
+
+      <fieldset class="shop-options">
+        <legend class="search-label" style="margin-bottom: 8px;">Choose a shop</legend>
+        {site.shops.map((shop) => (
+          <label class="shop-option">
+            <input
+              type="radio"
+              name="shop"
+              value={shop.id}
+              data-name={shop.name}
+              data-whatsapp={shop.whatsapp}
+              data-phone={shop.phone}
+              data-lat={shop.lat}
+              data-lng={shop.lng}
+              checked={shop.id === 'tapri'}
+            />
+            <span>
+              <span class="opt-name">{shop.name}</span>
+              <span class="opt-hint">{shop.address}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="location-row">
+        <button type="button" class="location-btn" id="use-location">
+          Use my location for the nearest shop
+        </button>
+        <span class="location-hint" id="location-hint" aria-live="polite"></span>
+      </div>
+
+      <div class="message-preview">
+        <span>Message</span>
+        <p id="booking-message"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <a class="btn" id="wa-btn" target="_blank" rel="noopener">Open WhatsApp</a>
+        <a class="btn btn-secondary" id="call-btn">Call</a>
+      </div>
+      <p class="dialog-note" id="dialog-note">A booking is confirmed only after the shop replies.</p>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  const dialog = document.getElementById('book-dialog') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('book-btn');
+
+  if (dialog && openBtn) {
+    const title = dialog.dataset.title ?? '';
+    const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[name="shop"]')];
+    const msgEl = document.getElementById('booking-message')!;
+    const waBtn = document.getElementById('wa-btn') as HTMLAnchorElement;
+    const callBtn = document.getElementById('call-btn') as HTMLAnchorElement;
+    const hint = document.getElementById('location-hint')!;
+    const locationBtn = document.getElementById('use-location') as HTMLButtonElement | null;
+
+    const selected = () => radios.find((r) => r.checked) ?? radios[0]!;
+
+    const update = () => {
+      const sel = selected();
+      if (!sel) return;
+      const name = sel.dataset.name ?? '';
+      const msg = `I want to book ${title} at your ${name} shop.`;
+      msgEl.textContent = msg;
+
+      const wa = (sel.dataset.whatsapp ?? '').replace(/\D/g, '');
+      if (wa) {
+        waBtn.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+        waBtn.textContent = `WhatsApp ${name}`;
+        waBtn.removeAttribute('aria-disabled');
+      } else {
+        waBtn.href = '#';
+        waBtn.textContent = 'WhatsApp coming soon';
+        waBtn.setAttribute('aria-disabled', 'true');
+      }
+
+      const ph = (sel.dataset.phone ?? '').replace(/[^\d+]/g, '');
+      if (ph) {
+        callBtn.href = `tel:${ph}`;
+        callBtn.textContent = `Call ${name}`;
+        callBtn.removeAttribute('aria-disabled');
+      } else {
+        callBtn.href = '#';
+        callBtn.textContent = 'Call coming soon';
+        callBtn.setAttribute('aria-disabled', 'true');
+      }
+    };
+
+    const blockDisabled = (e: Event) => {
+      const el = e.currentTarget as HTMLAnchorElement;
+      if (el.getAttribute('aria-disabled') === 'true') e.preventDefault();
+    };
+    waBtn.addEventListener('click', blockDisabled);
+    callBtn.addEventListener('click', blockDisabled);
+
+    openBtn.addEventListener('click', () => {
+      update();
+      dialog.showModal();
+    });
+
+    for (const r of radios) r.addEventListener('change', update);
+
+    dialog.querySelector<HTMLElement>('[data-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    locationBtn?.addEventListener('click', () => {
+      if (!('geolocation' in navigator)) {
+        hint.textContent = 'Location is not available here. Pick a shop above.';
+        return;
+      }
+      hint.textContent = 'Checking your location…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          let best = radios[0]!;
+          let bestD = Infinity;
+          for (const r of radios) {
+            const lat = Number(r.dataset.lat);
+            const lng = Number(r.dataset.lng);
+            const dx = (lng - longitude) * Math.cos(((lat + latitude) / 2) * (Math.PI / 180));
+            const dy = lat - latitude;
+            const d = Math.hypot(dx, dy);
+            if (d < bestD) {
+              bestD = d;
+              best = r;
+            }
+          }
+          best.checked = true;
+          update();
+          hint.textContent = `Nearest shop: ${best.dataset.name}`;
+        },
+        () => {
+          hint.textContent = 'Location not available. Pick a shop above.';
+        },
+        { timeout: 8000 },
+      );
+    });
+  }
+</script>

@@ -5,10 +5,28 @@ export interface Shop {
   name: string;
   label: string;
   address: string;
+  /** Map pin shown under the address, e.g. "31.517538, 78.096829". */
+  pin: string;
   timings: string;
-  /** Sales / WhatsApp number in international format, digits only, e.g. "919876543210". */
+  /** Phone / WhatsApp number in international format, digits only, e.g. "919459928289". */
   phone: string;
   whatsapp: string;
+  email: string;
+  lat: number;
+  lng: number;
+  /** Query for Google Maps links and the map embed. */
+  mapQuery: string;
+}
+
+export interface RepairCentre {
+  name: string;
+  address: string;
+  pin: string;
+  timings: string;
+  /** Phone / WhatsApp number in international format, digits only. */
+  phone: string;
+  whatsapp: string;
+  email: string;
   lat: number;
   lng: number;
   mapQuery: string;
@@ -28,59 +46,74 @@ export interface RepairService {
   text: string;
 }
 
+const TIMINGS = '9:00 AM – 7:00 PM, Mon – Sun';
+
 /**
- * Shop details. Addresses, timings, phone numbers, the WhatsApp numbers and
- * the Tapri repair number were NOT in the plan. Fill them in below before
- * publishing. Leave a field as "" and the site shows "coming soon" for it.
+ * Shop details, given by the shop.
+ * Numbers are stored in international format, digits only (91 + the number).
  */
 export const site = {
   name: 'SK Electronics',
   tagline: 'Mobiles, audio, chargers and home appliances in Tapri, Spillow and Kaza.',
   repairNote:
-    'Repair work is handled from our Tapri shop. Call the repair number to check the cost and the time needed.',
+    'Repair work is handled from our repair centre in Tapri. Call or message the repair centre to check the cost and the time needed.',
   shops: [
     {
       id: 'tapri',
       name: 'Tapri',
       label: 'Tapri shop',
       address: 'Tapri, Kinnaur, Himachal Pradesh',
-      timings: '',
-      phone: '',
-      whatsapp: '',
-      lat: 31.53,
-      lng: 78.55,
-      mapQuery: 'SK Electronics Tapri Kinnaur Himachal Pradesh',
+      pin: '31.517538, 78.096829',
+      timings: TIMINGS,
+      phone: '919459928289',
+      whatsapp: '919459928289',
+      email: 'Dailyskmobile@email.com',
+      lat: 31.517538,
+      lng: 78.096829,
+      mapQuery: '31.517538,78.096829',
     },
     {
       id: 'spillow',
       name: 'Spillow',
       label: 'Spillow shop',
       address: 'Spillow, Kinnaur, Himachal Pradesh',
-      timings: '',
-      phone: '',
-      whatsapp: '',
-      lat: 31.48,
-      lng: 78.38,
-      mapQuery: 'SK Electronics Spillow Kinnaur Himachal Pradesh',
+      pin: '31.658204, 78.443010',
+      timings: TIMINGS,
+      phone: '918544715080',
+      whatsapp: '918544715080',
+      email: 'dailyskspillow@gmail.com',
+      lat: 31.658204,
+      lng: 78.443010,
+      mapQuery: '31.658204,78.443010',
     },
     {
       id: 'kaza',
       name: 'Kaza',
       label: 'Kaza shop',
-      address: 'Kaza, Kinnaur, Himachal Pradesh',
-      timings: '',
-      phone: '',
-      whatsapp: '',
-      lat: 32.226,
-      lng: 78.071,
-      mapQuery: 'SK Electronics Kaza Kinnaur Himachal Pradesh',
+      address: 'Kaza, Lahaul and Spiti, Himachal Pradesh',
+      pin: '32.223657, 78.073289',
+      timings: TIMINGS,
+      phone: '918894661587',
+      whatsapp: '918894661587',
+      email: 'Dailyskkaza@gmail.com',
+      lat: 32.223657,
+      lng: 78.073289,
+      mapQuery: '32.223657,78.073289',
     },
   ] as Shop[],
-  /**
-   * Tapri repair number. Digits only, international format, e.g. "919876543210".
-   * Empty = shown as "coming soon".
-   */
-  repairPhone: '',
+  /** Tapri repair centre. */
+  repair: {
+    name: 'SK Electronics Repair, Tapri',
+    address: 'Tapri, Kinnaur, Himachal Pradesh',
+    pin: '31.516706, 78.097000',
+    timings: TIMINGS,
+    phone: '917807797879',
+    whatsapp: '917807797879',
+    email: 'Dailyskmobile@gmail.com',
+    lat: 31.516706,
+    lng: 78.097000,
+    mapQuery: '31.516706,78.097000',
+  } as RepairCentre,
   /**
    * Current offers. Example to add later:
    * { title: 'Festive offer', text: '...', itemId: 'IP-11', ends: '2027-01-31' }
@@ -123,4 +156,15 @@ export function telLink(number: string): string | null {
   const digits = number.replace(/[^\d+]/g, '');
   if (!digits) return null;
   return `tel:${digits}`;
+}
+
+/** "+91 94599 28289" from "919459928289". */
+export function prettyPhone(number: string): string {
+  const digits = number.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    const rest = digits.slice(2);
+    return `+91 ${rest.slice(0, 5)} ${rest.slice(5)}`;
+  }
+  if (digits.length === 10) return `${digits.slice(0, 5)} ${digits.slice(5)}`;
+  return number;
 }

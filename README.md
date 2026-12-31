@@ -28,22 +28,19 @@ npm run preview  # preview the built site
 | About and how booking works | `/about/` |
 
 Search runs in the browser from `/search-index.json`. It suggests items as you type and filters by
-category and brand. The search bar, header and cards use a glass blur. On browsers without blur
-they fall back to a solid bar. Animations turn off for people who prefer less motion. A dark mode
-follows the device setting.
+category and brand. The page background is always white. The header, search bar and top tabs use
+a glass blur. On browsers without blur they fall back to a solid bar. Animations turn off for
+people who prefer less motion.
 
 ## What you must fill in
 
-The plan lists these as "needed from the client". They are empty in this build.
+The plan lists these as "needed from the client".
 
-1. **Shop details** — `src/data/site.ts`
-   - `shops[].address`: full address for Tapri, Spillow and Kaza.
-   - `shops[].timings`: opening hours.
-   - `shops[].phone`: sales number (digits only, with country code, e.g. `919876543210`).
-   - `shops[].whatsapp`: WhatsApp number (digits only, with country code).
-   - `repairPhone`: Tapri repair number.
-   - Until a number is filled in, the site says "coming soon" for it and the Book buttons are
-     disabled for it.
+1. **Shop details** — `src/data/site.ts` is filled with the details from the shop: address area
+   and map pin, timings (9:00 AM – 7:00 PM, Mon – Sun), phone, WhatsApp number and email for
+   Tapri, Spillow and Kaza, plus the Tapri repair centre.
+   - Numbers are stored in international format, digits only (e.g. `919459928289`).
+   - To change a number or timing, edit `src/data/site.ts` and rebuild.
 2. **Item photos** — put files in `public/images/items/`, named after the item ID
    (`IP-16.jpg`) or by the `Photo file` column. Use your own photos, brand press-kit images or
    images the distributor allows. Items without a photo show a placeholder.

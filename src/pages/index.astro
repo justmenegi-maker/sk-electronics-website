@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import ItemCard from '../components/ItemCard.astro';
 import CategoryIcon from '../components/CategoryIcon.astro';
 import { getItems, getCategories } from '../lib/catalog';
-import { site } from '../data/site';
+import { site, prettyPhone } from '../data/site';
 import { formatPrice, itemTitle } from '../lib/format';
 import { itemPhotoUrl } from '../lib/images';
 
@@ -114,6 +114,10 @@ const countIn = (slug: string) => items.filter((i) => i.category === slug).lengt
         <div class="shop-card">
           <h3>{shop.name}</h3>
           <p>{shop.address}</p>
+          <div class="shop-lines">
+            <p><strong>Open:</strong> {shop.timings}</p>
+            <p><strong>Phone:</strong> {prettyPhone(shop.phone)}</p>
+          </div>
           <div class="shop-actions">
             <a class="btn btn-secondary" href={`/shops/#${shop.id}`}>{shop.label} details</a>
           </div>

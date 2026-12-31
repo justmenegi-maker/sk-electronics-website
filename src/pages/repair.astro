@@ -1,20 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, whatsappLink, telLink } from '../data/site';
+import { site, whatsappLink, telLink, prettyPhone } from '../data/site';
 
-const repairWa = whatsappLink(site.repairPhone, 'Hello SK Electronics, I need help with a repair.');
-const repairCall = telLink(site.repairPhone);
+const repair = site.repair;
+const repairWa = whatsappLink(repair.whatsapp, 'Hello SK Electronics, I need help with a repair.');
+const repairCall = telLink(repair.phone);
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(repair.mapQuery)}`;
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(repair.mapQuery)}&output=embed`;
 ---
 
 <Base
   title="Repair — SK Electronics"
-  description="Phone repair at SK Electronics, Tapri. Screen, battery, charging port and software help. Call the Tapri repair number."
+  description="Phone repair at SK Electronics, Tapri. Screen, battery, charging port and software help. Call or WhatsApp the Tapri repair centre."
   current="repair"
 >
   <div class="container">
     <header class="page-head">
       <h1>Repair</h1>
-      <p>We repair mobiles at our Tapri shop. Check the service and call the repair number.</p>
+      <p>We repair mobiles at our repair centre in Tapri. Check the service and contact the repair centre.</p>
     </header>
 
     <section class="section" style="padding-top: 0;" data-reveal>
@@ -29,28 +32,56 @@ const repairCall = telLink(site.repairPhone);
     </section>
 
     <section class="section" data-reveal>
-      <div class="info-band">
-        <h2 style="margin: 0 0 8px; color: var(--text); font-size: 1.35rem; letter-spacing: -0.02em;">
-          Tapri repair number
-        </h2>
-        <p style="margin: 0 0 14px;">{site.repairNote}</p>
-        {repairCall || repairWa ? (
-          <div class="shop-actions" style="margin-top: 0;">
+      <div class="shop-row">
+        <div class="shop-info">
+          <h2>Tapri repair centre</h2>
+          <div class="shop-lines">
+            <p><strong>Shop:</strong> {repair.name}</p>
+            <p><strong>Address:</strong> {repair.address}</p>
+            <p><strong>Map pin:</strong> {repair.pin}</p>
+            <p><strong>Open:</strong> {repair.timings}</p>
+            <p>
+              <strong>Phone:</strong>{' '}
+              {repairCall ? <a href={repairCall}>{prettyPhone(repair.phone)}</a> : 'Number coming soon'}
+            </p>
+            <p>
+              <strong>WhatsApp:</strong>{' '}
+              {repairWa ? (
+                <a href={repairWa} target="_blank" rel="noopener">{prettyPhone(repair.whatsapp)}</a>
+              ) : (
+                'Number coming soon'
+              )}
+            </p>
+            <p>
+              <strong>Email:</strong>{' '}
+              {repair.email ? <a href={`mailto:${repair.email}`}>{repair.email}</a> : 'Coming soon'}
+            </p>
+          </div>
+          <div class="shop-actions">
             {repairWa && (
               <a class="btn" href={repairWa} target="_blank" rel="noopener">WhatsApp repair</a>
             )}
             {repairCall && (
-              <a class="btn btn-secondary" href={repairCall}>Call the repair shop</a>
+              <a class="btn btn-secondary" href={repairCall}>Call the repair centre</a>
             )}
+            <a class="btn btn-secondary" href={mapsUrl} target="_blank" rel="noopener">Get directions</a>
           </div>
-        ) : (
-          <p style="margin: 0;">The repair number is coming soon. Please ask at the Tapri shop.</p>
-        )}
+          <p class="muted" style="margin: 12px 0 0; font-size: 0.82rem;">
+            Repair cost and time are confirmed by the shop before work starts. Back up your data
+            first.
+          </p>
+        </div>
+        <div class="map-wrap">
+          <iframe
+            src={mapEmbed}
+            title="Map of the SK Electronics repair centre in Tapri"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
       </div>
     </section>
 
-    <p class="muted" style="font-size: 0.86rem;">
-      Repair cost and time are confirmed by the shop before work starts. Back up your data first.
-    </p>
+    <p class="info-band" style="margin-top: 6px;">{site.repairNote}</p>
   </div>
 </Base>

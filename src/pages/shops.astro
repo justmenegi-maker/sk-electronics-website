@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, whatsappLink, telLink } from '../data/site';
+import { site, whatsappLink, telLink, prettyPhone } from '../data/site';
 
 const mapsUrl = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -8,31 +8,50 @@ const mapsUrl = (query: string) =>
 
 <Base
   title="Shops — SK Electronics"
-  description="SK Electronics shops in Tapri, Spillow and Kaza. Address, map, timings and phone numbers."
+  description="SK Electronics shops in Tapri, Spillow and Kaza. Address, map, timings, phone, WhatsApp and email."
   current="shops"
 >
   <div class="container">
     <header class="page-head">
       <h1>Our shops</h1>
-      <p>Three shops in Kinnaur. Pick up your item at the shop.</p>
+      <p>Three shops in Himachal Pradesh. Pick up your item at the shop.</p>
     </header>
 
-    <div style="display: grid; gap: 14px;">
+    <div class="shop-list">
       {site.shops.map((shop) => {
-        const mapQuery = shop.mapQuery || `SK Electronics ${shop.name} Kinnaur`;
+        const mapQuery = shop.mapQuery || `SK Electronics ${shop.name}`;
         const call = telLink(shop.phone);
         const wa = whatsappLink(shop.whatsapp, `Hello SK Electronics ${shop.name}, I have a question.`);
         const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
         return (
           <section class="shop-row" id={shop.id} data-reveal>
             <div class="shop-info">
-              <h2>{shop.name}</h2>
+              <h2>SK Electronics {shop.name}</h2>
               <div class="shop-lines">
                 <p><strong>Address:</strong> {shop.address}</p>
-                <p><strong>Timings:</strong> {shop.timings || 'Coming soon'}</p>
-                <p><strong>Sales:</strong> {shop.phone || 'Number coming soon'}</p>
+                <p><strong>Map pin:</strong> {shop.pin}</p>
+                <p><strong>Open:</strong> {shop.timings}</p>
+                <p>
+                  <strong>Phone:</strong>{' '}
+                  {call ? <a href={call}>{prettyPhone(shop.phone)}</a> : 'Number coming soon'}
+                </p>
+                <p>
+                  <strong>WhatsApp:</strong>{' '}
+                  {wa ? (
+                    <a href={wa} target="_blank" rel="noopener">{prettyPhone(shop.whatsapp)}</a>
+                  ) : (
+                    'Number coming soon'
+                  )}
+                </p>
+                <p>
+                  <strong>Email:</strong>{' '}
+                  {shop.email ? <a href={`mailto:${shop.email}`}>{shop.email}</a> : 'Coming soon'}
+                </p>
                 {shop.id === 'tapri' && (
-                  <p><strong>Repair:</strong> {site.repairPhone || 'Number coming soon'}</p>
+                  <p>
+                    <strong>Repair centre:</strong>{' '}
+                    <a href="/repair/">{prettyPhone(site.repair.phone)} (Tapri)</a>
+                  </p>
                 )}
               </div>
               <div class="shop-actions">
@@ -40,6 +59,9 @@ const mapsUrl = (query: string) =>
                 {call && <a class="btn btn-secondary" href={call}>Call</a>}
                 {wa && (
                   <a class="btn btn-secondary" href={wa} target="_blank" rel="noopener">WhatsApp</a>
+                )}
+                {shop.email && (
+                  <a class="btn btn-secondary" href={`mailto:${shop.email}`}>Email</a>
                 )}
               </div>
               <p class="muted" style="margin: 12px 0 0; font-size: 0.82rem;">

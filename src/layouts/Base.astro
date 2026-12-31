@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/contacts.css';
 import SearchBar from '../components/SearchBar.astro';
 
 interface Props {
@@ -29,6 +30,7 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="light only" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
     <title>{title}</title>
@@ -77,6 +79,7 @@ const nav = [
 
     <script>
       const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const showAll = () => revealEls.forEach((el) => el.classList.add('is-visible'));
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduce && 'IntersectionObserver' in window && revealEls.length > 0) {
         const io = new IntersectionObserver(
@@ -92,8 +95,10 @@ const nav = [
         );
         revealEls.forEach((el) => io.observe(el));
       } else {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
+        showAll();
       }
+      // Failsafe: content must never stay hidden if the observer does not fire.
+      window.setTimeout(showAll, 2000);
     </script>
   </body>
 </html>

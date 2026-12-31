@@ -24,7 +24,7 @@ const mapsUrl = (query: string) =>
         const wa = whatsappLink(shop.whatsapp, `Hello SK Electronics ${shop.name}, I have a question.`);
         const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
         return (
-          <section class="shop-row" id={shop.id} data-reveal>
+          <section class="shop-row" id={shop.id}>
             <div class="shop-info">
               <h2>SK Electronics {shop.name}</h2>
               <div class="shop-lines">

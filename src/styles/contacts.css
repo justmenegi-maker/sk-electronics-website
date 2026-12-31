@@ -1,0 +1,29 @@
+/* Shop contact details: high contrast, so phone, WhatsApp and email always stay readable. */
+
+.shop-info .shop-lines p,
+.shop-card .shop-lines p {
+  color: #3a3a3c;
+}
+
+.shop-info .shop-lines strong,
+.shop-card .shop-lines strong {
+  color: #1d1d1f;
+  font-weight: 600;
+}
+
+/* Links get a strong colour and an underline, so they never rely on colour alone. */
+.shop-info .shop-lines a,
+.shop-card .shop-lines a {
+  color: #005bb5;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(0, 91, 181, 0.45);
+}
+
+.shop-info .shop-lines a:hover,
+.shop-card .shop-lines a:hover {
+  color: #00428a;
+  text-decoration-color: currentColor;
+}

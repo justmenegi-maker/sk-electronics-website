@@ -22,12 +22,103 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(repair.mapQ
 
     <section class="section" style="padding-top: 0;" data-reveal>
       <div class="shop-grid">
-        {site.repairServices.map((s) => (
-          <div class="shop-card">
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </div>
-        ))}
+        <div class="shop-card">
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="38" y="6" width="44" height="88" rx="10" fill="#ffffff" />
+            <path d="M53 15 h14" />
+            <path d="M67 24 l-9 12 l9 7 l2 5" />
+            <path d="M69 40 l9 -5" />
+            <path d="M59 59 l8 8 l-7 12 l3 5" />
+            <path d="M52 66 l-9 5" />
+            <g transform="rotate(-32 62 50)">
+              <rect x="48" y="44" width="28" height="11" rx="5.5" fill="#ffffff" />
+              <rect x="57" y="46.5" width="10" height="6" rx="2" />
+            </g>
+            <path d="M54 86 h12" />
+          </svg>
+          <h3>{site.repairServices[0].title}</h3>
+          <p>{site.repairServices[0].text}</p>
+        </div>
+        <div class="shop-card">
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="16" y="32" width="76" height="36" rx="8" fill="#ffffff" />
+            <rect x="92" y="42" width="9" height="16" rx="3.5" fill="#ffffff" />
+            <path d="M58 37 L44 53 H54 L50 65 L66 47 H56 Z" fill="#ffffff" />
+            <path d="M104 17 v10 M99 22 h10" />
+          </svg>
+          <h3>{site.repairServices[1].title}</h3>
+          <p>{site.repairServices[1].text}</p>
+        </div>
+        <div class="shop-card">
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="44" y="4" width="42" height="58" rx="9" fill="#ffffff" />
+            <path d="M58 13 h14" />
+            <path d="M68 25 L59 37 H65 L62 47 L71 35 H65 Z" fill="#ffffff" stroke-width="2.2" />
+            <rect x="60" y="62" width="10" height="10" rx="2" fill="#ffffff" />
+            <path d="M65 72 C65 84 56 93 40 91" />
+            <path d="M52 68 l-5 2 M78 68 l5 2" />
+          </svg>
+          <h3>{site.repairServices[2].title}</h3>
+          <p>{site.repairServices[2].text}</p>
+        </div>
+        <div class="shop-card">
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="28" y="8" width="40" height="84" rx="9" fill="#ffffff" />
+            <path d="M42 17 h12" />
+            <path d="M42 82 h12" />
+            <path d="M55 37.9 A14 14 0 1 1 34.8 45.2" />
+            <path d="M28.9 50.6 L34.8 45.2 L36 53.1" />
+            <g transform="translate(84 72)">
+              <path
+                d="M15 0 H27 M10.6 10.6 L19.1 19.1 M0 15 V27 M-10.6 10.6 L-19.1 19.1 M-15 0 H-27 M-10.6 -10.6 L-19.1 -19.1 M0 -15 V-27 M10.6 -10.6 L19.1 -19.1"
+                stroke-width="5"></path>
+              <circle r="18" fill="#ffffff" />
+              <circle r="4.5" />
+            </g>
+          </svg>
+          <h3>{site.repairServices[3].title}</h3>
+          <p>{site.repairServices[3].text}</p>
+        </div>
       </div>
     </section>
 
@@ -85,3 +176,32 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(repair.mapQ
     <p class="info-band" style="margin-top: 6px;">{site.repairNote}</p>
   </div>
 </Base>
+
+<style>
+  .step-doodle {
+    display: block;
+    width: clamp(124px, 30vw, 150px);
+    max-width: 62%;
+    height: auto;
+    margin: 0 0 2px;
+    color: #1d1d1f;
+    overflow: visible;
+    transform: rotate(-2deg);
+    transform-origin: 30% 60%;
+  }
+
+  .shop-card:nth-child(even) .step-doodle {
+    transform: rotate(2deg);
+    transform-origin: 70% 60%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .step-doodle {
+      transition: transform 0.25s ease;
+    }
+
+    .shop-card:hover .step-doodle {
+      transform: rotate(0deg) scale(1.04);
+    }
+  }
+</style>

@@ -1,19 +1,21 @@
 /* SK Electronics — global styles */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #ffffff;
   --bg-soft: #f5f5f7;
   --text: #1d1d1f;
   --muted: #6e6e73;
-  --line: rgba(0, 0, 0, 0.1);
+  --line: rgba(0, 0, 0, 0.09);
   --accent: #0071e3;
   --accent-hover: #0077ed;
   --accent-text: #0066cc;
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-strong: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --card: #f5f5f7;
-  --card-hover: #ececee;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.985);
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --card: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.07);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.05);
+  --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 44px rgba(0, 0, 0, 0.09);
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
   --ok: #1a7f37;
   --warn: #946200;
@@ -23,27 +25,6 @@
   --radius-sm: 14px;
   --max: 1024px;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --bg-soft: #1d1d1f;
-    --text: #f5f5f7;
-    --muted: #a1a1a6;
-    --line: rgba(255, 255, 255, 0.14);
-    --accent-text: #2997ff;
-    --glass: rgba(28, 28, 30, 0.72);
-    --glass-strong: rgba(28, 28, 30, 0.9);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --card: #1d1d1f;
-    --card-hover: #2c2c2e;
-    --shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
-    --ok: #4ac26b;
-    --warn: #e3b341;
-    --bad: #ff7b72;
-    --info: #2997ff;
-  }
 }
 
 *,
@@ -66,6 +47,21 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Soft light tint at the top of every page. The page itself stays white.
+   The tint gives the glass header and search bar something to blur. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(720px 360px at 12% 0%, rgba(0, 113, 227, 0.13), transparent 70%),
+    radial-gradient(640px 320px at 86% 0%, rgba(88, 86, 214, 0.1), transparent 70%),
+    radial-gradient(560px 300px at 52% -40px, rgba(90, 200, 250, 0.11), transparent 70%),
+    #ffffff;
 }
 
 img {
@@ -119,9 +115,10 @@ button {
   top: 0;
   z-index: 50;
   background: var(--glass);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(200%) blur(28px);
+  backdrop-filter: saturate(200%) blur(28px);
   border-bottom: 1px solid var(--glass-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.6), 0 6px 24px rgba(0, 0, 0, 0.04);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -165,30 +162,41 @@ button {
 
 .nav {
   display: flex;
+  align-items: center;
   gap: 2px;
   grid-column: 3;
   justify-content: flex-end;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 10px rgba(0, 0, 0, 0.04);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
 }
 
 .nav a {
   color: var(--text);
   font-size: 0.84rem;
-  padding: 6px 11px;
+  font-weight: 500;
+  padding: 5px 12px;
   border-radius: 999px;
   text-decoration: none;
-  opacity: 0.82;
+  opacity: 0.74;
   white-space: nowrap;
+  transition: background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 }
 
 .nav a:hover {
   opacity: 1;
-  background: var(--bg-soft);
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .nav a[aria-current="page"] {
   opacity: 1;
   font-weight: 600;
-  background: var(--bg-soft);
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.03);
 }
 
 /* ---------- Search ---------- */
@@ -207,16 +215,20 @@ button {
   height: 38px;
   padding: 0 14px;
   border-radius: 999px;
-  background: var(--glass-strong);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.05),
+    0 8px 24px rgba(0, 0, 0, 0.05);
+  -webkit-backdrop-filter: saturate(200%) blur(22px);
+  backdrop-filter: saturate(200%) blur(22px);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .search-bar:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18);
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(0, 113, 227, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 4px rgba(0, 113, 227, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 .search-bar svg {
@@ -255,18 +267,10 @@ button {
   padding: 12px;
   border-radius: 20px;
   background: var(--glass-strong);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), var(--shadow);
   max-height: min(70vh, 480px);
   overflow-y: auto;
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .search-panel {
-    background: var(--bg);
-  }
 }
 
 .search-panel[hidden] {
@@ -394,11 +398,14 @@ button {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 6px 16px rgba(0, 113, 227, 0.22);
+  transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn:hover {
   background: var(--accent-hover);
+  box-shadow: 0 8px 20px rgba(0, 113, 227, 0.28);
   text-decoration: none;
 }
 
@@ -407,13 +414,15 @@ button {
 }
 
 .btn-secondary {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.7);
   color: var(--text);
   border-color: var(--line);
+  box-shadow: none;
 }
 
 .btn-secondary:hover {
   background: var(--bg-soft);
+  box-shadow: none;
 }
 
 .btn-block {
@@ -617,18 +626,18 @@ button {
   color: var(--text);
   text-decoration: none;
   overflow: hidden;
-  transition: transform 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .cat-tile:hover {
   text-decoration: none;
-  background: var(--card-hover);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow-hover);
 }
 
 .cat-tile:first-child {
   grid-column: span 2;
-  background: linear-gradient(135deg, var(--card) 40%, var(--bg-soft));
+  background: linear-gradient(135deg, #ffffff 40%, var(--bg-soft));
 }
 
 .cat-icon {
@@ -665,13 +674,13 @@ a.item-card {
   color: var(--text);
   text-decoration: none;
   overflow: hidden;
-  transition: transform 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 a.item-card:hover {
   text-decoration: none;
-  background: var(--card-hover);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow-hover);
 }
 
 .item-media {
@@ -761,6 +770,11 @@ a.item-card:hover {
 .shop-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shop-list {
+  display: grid;
   gap: 14px;
 }
 
@@ -1339,6 +1353,23 @@ dialog.book-dialog::backdrop {
   display: block;
 }
 
+/* ---------- Cards: white with a soft edge ---------- */
+.featured,
+.cat-tile,
+a.item-card,
+.shop-card,
+.filters,
+.shop-row,
+.steps li,
+.info-band,
+.empty-state,
+.item-gallery,
+.message-preview,
+.map-wrap {
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: clamp(40px, 6vw, 72px);
@@ -1443,10 +1474,11 @@ dialog.book-dialog::backdrop {
   .nav {
     grid-area: nav;
     justify-content: flex-start;
+    justify-self: start;
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
-    margin: 0 -6px;
-    padding: 0 6px;
+    padding: 3px;
   }
 
   .nav::-webkit-scrollbar {

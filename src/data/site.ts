@@ -67,7 +67,7 @@ export const site = {
       timings: TIMINGS,
       phone: '919459928289',
       whatsapp: '919459928289',
-      email: 'Dailyskmobile@email.com',
+      email: 'Dailyskmobile@gmail.com',
       lat: 31.517538,
       lng: 78.096829,
       mapQuery: '31.517538,78.096829',

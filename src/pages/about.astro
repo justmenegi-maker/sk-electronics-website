@@ -1,24 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-
-const steps = [
-  {
-    title: 'Tap “Book this item”',
-    text: 'Open the item page and tap the Book button.',
-  },
-  {
-    title: 'Choose a shop',
-    text: 'Pick Tapri, Spillow or Kaza. If you allow location, the site suggests the nearest shop.',
-  },
-  {
-    title: 'Send a WhatsApp message or call',
-    text: 'WhatsApp opens with a ready message, like “I want to book iPhone 17, 256 GB at your Spillow shop.” A Call button sits beside it.',
-  },
-  {
-    title: 'Wait for the shop reply',
-    text: 'Staff check stock and reply with the price and the pickup date.',
-  },
-];
 ---
 
 <Base
@@ -52,12 +33,129 @@ const steps = [
         </div>
       </div>
       <ol class="steps">
-        {steps.map((s) => (
-          <li>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </li>
-        ))}
+        <li>
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="34" y="6" width="46" height="88" rx="10" fill="#ffffff" />
+            <path d="M52 15 h10" />
+            <rect x="41" y="23" width="32" height="24" rx="4" />
+            <path d="M43 42 l8 -8 l6 5 l7 -8 l8 8" />
+            <rect x="41" y="57" width="32" height="16" rx="8" fill="#1d1d1f" />
+            <path d="M51 65 l4 4 l7 -8" stroke="#ffffff" stroke-width="2.4" />
+            <path d="M51 86 h12" />
+            <path d="M75 63 L75 79 L79 75.2 L82 82 L84.6 80.9 L81.6 74.2 L86.8 74.2 Z" fill="#ffffff" />
+            <path d="M72 54 l-2 -5 M79 54 l2.5 -5 M85 59 l5 -2.5" />
+          </svg>
+          <h3>Tap “Book this item”</h3>
+          <p>Open the item page and tap the Book button.</p>
+        </li>
+        <li>
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M60 40 C60 40 49 29 49 20 A11 11 0 1 1 71 20 C71 29 60 40 60 40 Z" fill="#ffffff" />
+            <circle cx="60" cy="20" r="3.6" />
+            <path d="M10 58 V92 H32 V58" />
+            <path
+              d="M6 50 H36 V56 a3.75 3.75 0 0 1 -7.5 0 a3.75 3.75 0 0 1 -7.5 0 a3.75 3.75 0 0 1 -7.5 0 a3.75 3.75 0 0 1 -7.5 0 Z"
+              fill="#ffffff"></path>
+            <path d="M17 92 V74 H25 V92" />
+            <circle cx="23" cy="83" r="0.9" fill="#1d1d1f" />
+            <path d="M47 50 V92 H73 V50" />
+            <path
+              d="M43 42 H77 V48 a4.25 4.25 0 0 1 -8.5 0 a4.25 4.25 0 0 1 -8.5 0 a4.25 4.25 0 0 1 -8.5 0 a4.25 4.25 0 0 1 -8.5 0 Z"
+              fill="#ffffff"></path>
+            <path d="M56 92 V76 H64 V92" />
+            <rect x="49" y="58" width="6" height="10" rx="1.5" />
+            <rect x="65" y="58" width="6" height="10" rx="1.5" />
+            <circle cx="62" cy="84" r="0.9" fill="#1d1d1f" />
+            <path d="M88 58 V92 H110 V58" />
+            <path
+              d="M84 50 H114 V56 a3.75 3.75 0 0 1 -7.5 0 a3.75 3.75 0 0 1 -7.5 0 a3.75 3.75 0 0 1 -7.5 0 a3.75 3.75 0 0 1 -7.5 0 Z"
+              fill="#ffffff"></path>
+            <path d="M95 92 V74 H103 V92" />
+            <circle cx="101" cy="83" r="0.9" fill="#1d1d1f" />
+          </svg>
+          <h3>Choose a shop</h3>
+          <p>Pick Tapri, Spillow or Kaza. If you allow location, the site suggests the nearest shop.</p>
+        </li>
+        <li>
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="12" width="48" height="34" rx="11" fill="#ffffff" />
+            <path d="M14 46 L12 60 L28 46 Z" fill="#ffffff" />
+            <path d="M16.5 46 H26" stroke="#ffffff" stroke-width="4" />
+            <path d="M14 22 h28 M14 30 h20 M14 38 h13" />
+            <rect x="66" y="30" width="38" height="64" rx="9" fill="#ffffff" />
+            <path d="M79 38 h12" />
+            <path d="M79 86 h12" />
+            <rect x="76" y="49" width="18" height="13" rx="5.5" />
+            <path d="M81 55.5 h0.1 M84.5 55.5 h0.1 M88 55.5 h0.1" stroke-width="2.8" />
+            <path d="M99.4 26.1 a8 8 0 0 1 6.5 6.5" />
+            <path d="M100.4 20.2 a14 14 0 0 1 11.4 11.4" />
+            <path d="M101.5 14.3 a20 20 0 0 1 16.2 16.2" />
+          </svg>
+          <h3>Send a WhatsApp message or call</h3>
+          <p>
+            WhatsApp opens with a ready message, like “I want to book iPhone 17, 256 GB at your
+            Spillow shop.” A Call button sits beside it.
+          </p>
+        </li>
+        <li>
+          <svg
+            class="step-doodle"
+            viewBox="0 0 120 100"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M16 12 H52 V16 C52 32 36 40 36 50 C36 60 52 68 52 84 V88 H16 V84 C16 68 32 60 32 50 C32 40 16 32 16 16 Z"
+              fill="#ffffff"></path>
+            <path d="M13 12 H55 M13 88 H55" />
+            <path d="M24 22 H44" />
+            <path d="M27 27 H41" />
+            <path d="M34 54 V66" />
+            <path d="M22 84 Q34 68 46 84" />
+            <rect x="66" y="18" width="48" height="40" rx="12" fill="#ffffff" />
+            <path d="M80 58 L68 72 L90 58 Z" fill="#ffffff" />
+            <path d="M82.5 58 H88" stroke="#ffffff" stroke-width="4" />
+            <path d="M80 38 l7 7 l13 -14" />
+            <path d="M108 5 v8 M104 9 h8" />
+          </svg>
+          <h3>Wait for the shop reply</h3>
+          <p>Staff check stock and reply with the price and the pickup date.</p>
+        </li>
       </ol>
       <p class="info-band" style="margin-top: 18px;">
         A booking is confirmed only after the shop replies. The shop confirms the final price,
@@ -76,3 +174,32 @@ const steps = [
     </section>
   </div>
 </Base>
+
+<style>
+  .step-doodle {
+    display: block;
+    width: clamp(124px, 34vw, 150px);
+    max-width: 62%;
+    height: auto;
+    margin: 2px 0 12px;
+    color: #1d1d1f;
+    overflow: visible;
+    transform: rotate(-2deg);
+    transform-origin: 30% 60%;
+  }
+
+  .steps li:nth-child(even) .step-doodle {
+    transform: rotate(2deg);
+    transform-origin: 70% 60%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .step-doodle {
+      transition: transform 0.25s ease;
+    }
+
+    .steps li:hover .step-doodle {
+      transform: rotate(0deg) scale(1.04);
+    }
+  }
+</style>

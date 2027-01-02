@@ -1,46 +1,45 @@
 // Downloads generated product photos and writes them as base64 data URIs
-// to src/data/photos/*.ts. Run by .github/workflows/product-photos.yml.
+// to src/data/photos/*.ts. Writes a full image and a small thumbnail per item.
+// Run by .github/workflows/product-photos.yml.
 // Run locally: node scripts/fetch-photos.mjs
 import fs from 'node:fs';
 import sharp from 'sharp';
 
 const URLS_FILE = 'scripts/photo-urls.json';
-const MAX_BYTES = 30000;
 
 const groups = {
-  'apple-a': { varName: 'applePhotosA', label: 'Apple' },
-  'apple-b': { varName: 'applePhotosB', label: 'Apple' },
-  'apple-c': { varName: 'applePhotosC', label: 'Apple' },
-  'apple-d': { varName: 'applePhotosD', label: 'Apple' },
-  'vivo-a': { varName: 'vivoPhotosA', label: 'Vivo' },
-  'vivo-b': { varName: 'vivoPhotosB', label: 'Vivo' },
-  'oppo-a': { varName: 'oppoPhotosA', label: 'Oppo' },
-  'oppo-b': { varName: 'oppoPhotosB', label: 'Oppo' },
-  'redmi-a': { varName: 'redmiPhotosA', label: 'Redmi' },
-  'redmi-b': { varName: 'redmiPhotosB', label: 'Redmi' },
+  'apple-a': { varName: 'applePhotosA', thumbVar: 'appleThumbsA', label: 'Apple' },
+  'apple-b': { varName: 'applePhotosB', thumbVar: 'appleThumbsB', label: 'Apple' },
+  'apple-c': { varName: 'applePhotosC', thumbVar: 'appleThumbsC', label: 'Apple' },
+  'apple-d': { varName: 'applePhotosD', thumbVar: 'appleThumbsD', label: 'Apple' },
+  'vivo-a': { varName: 'vivoPhotosA', thumbVar: 'vivoThumbsA', label: 'Vivo' },
+  'vivo-b': { varName: 'vivoPhotosB', thumbVar: 'vivoThumbsB', label: 'Vivo' },
+  'oppo-a': { varName: 'oppoPhotosA', thumbVar: 'oppoThumbsA', label: 'Oppo' },
+  'oppo-b': { varName: 'oppoPhotosB', thumbVar: 'oppoThumbsB', label: 'Oppo' },
+  'redmi-a': { varName: 'redmiPhotosA', thumbVar: 'redmiThumbsA', label: 'Redmi' },
+  'redmi-b': { varName: 'redmiPhotosB', thumbVar: 'redmiThumbsB', label: 'Redmi' },
 };
 
-const photos = JSON.parse(fs.readFileSync(URLS_FILE, 'utf8')); // { "IP-01": "https://..." }
+const photos = JSON.parse(fs.readFileSync(URLS_FILE, 'utf8'));
 
-async function toJpeg(url) {
+async function toJpeg(url, width, height, maxBytes, qualities) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
   const input = Buffer.from(await res.arrayBuffer());
-  for (const quality of [74, 68, 62, 56, 50, 44, 38]) {
+  for (const quality of qualities) {
     const out = await sharp(input)
-      .resize(800, 600, { fit: 'cover' })
+      .resize(width, height, { fit: 'cover' })
       .flatten({ background: '#ffffff' })
       .jpeg({ quality, mozjpeg: true })
       .toBuffer();
-    if (out.length <= MAX_BYTES) return out;
+    if (out.length <= maxBytes) return out;
   }
-  throw new Error(`Cannot compress ${url} under ${MAX_BYTES} bytes`);
+  throw new Error(`Cannot compress ${url} under ${maxBytes} bytes`);
 }
 
-/** Turn "ID" entries of the map into chunked TS lines, keeping the map order. */
-function tsMap(varName, label, entries) {
+function tsMap(varName, label, entries, kind) {
   let out =
-    `/** Base64 product photos for ${label} items. */\n` +
+    `/** Base64 ${kind} for ${label} items. */\n` +
     `export const ${varName}: Record<string, string> = {\n`;
   for (const [id, uri] of entries) {
     const chunks = uri.match(/.{1,120}/g) ?? [];
@@ -49,11 +48,17 @@ function tsMap(varName, label, entries) {
   return out + '};\n';
 }
 
-/** Read the current ID -> data URI entries back from a chunked TS map file. */
-function readTsMap(src) {
+function readTsMap(src, varName) {
   const entries = [];
-  const re = /^  '([A-Z]{2}-\d{2})': \[\n([\s\S]*?)\n  \]\.join\(''\),/gm;
-  for (const m of src.matchAll(re)) {
+  const re = new RegExp("^  '([A-Z]{2}-\\\\d{2})': \\[[\\s\\S]*?\\n  \\]\\.join\\(''\\),", 'gm');
+  const marker = `export const ${varName}`;
+  const start = src.indexOf(marker);
+  if (start === -1) return entries;
+  const rest = src.slice(start);
+  const end = rest.indexOf('\n};', rest.indexOf('{'));
+  const block = end === -1 ? rest : rest.slice(0, end + 3);
+  const re2 = /^  '([A-Z]{2}-\d{2})': \[\n([\s\S]*?)\n  \]\.join\(''\),/gm;
+  for (const m of block.matchAll(re2)) {
     const uri = [...m[2].matchAll(/^    '(.*)',$/gm)].map((x) => x[1]).join('');
     entries.push([m[1], uri]);
   }
@@ -61,28 +66,43 @@ function readTsMap(src) {
 }
 
 fs.mkdirSync('src/data/photos', { recursive: true });
-let total = 0;
+let totalFull = 0;
+let totalThumb = 0;
 for (const [file, g] of Object.entries(groups)) {
   const filePath = `src/data/photos/${file}.ts`;
-  const order = readTsMap(fs.readFileSync(filePath, 'utf8'));
-  const entries = [];
-  for (const [id, oldUri] of order) {
+  const src = fs.readFileSync(filePath, 'utf8');
+  const fullOrder = readTsMap(src, g.varName);
+  const thumbOrder = readTsMap(src, g.thumbVar);
+  const thumbById = new Map(thumbOrder);
+
+  const fullEntries = [];
+  const thumbEntries = [];
+  for (const [id, oldFull] of fullOrder) {
     const url = photos[id];
     if (!url) {
-      entries.push([id, oldUri]);
+      fullEntries.push([id, oldFull]);
+      thumbEntries.push([id, thumbById.get(id) || oldFull]);
       continue;
     }
-    const jpg = await toJpeg(url);
-    const uri = 'data:image/jpeg;base64,' + jpg.toString('base64');
-    total += uri.length;
-    entries.push([id, uri]);
-    console.log(id, jpg.length, 'bytes jpg');
+    const fullJpg = await toJpeg(url, 800, 600, 30000, [70, 64, 58, 52, 46, 40]);
+    const thumbJpg = await toJpeg(url, 320, 240, 6000, [62, 56, 50, 44, 38]);
+    const fullUri = 'data:image/jpeg;base64,' + fullJpg.toString('base64');
+    const thumbUri = 'data:image/jpeg;base64,' + thumbJpg.toString('base64');
+    totalFull += fullUri.length;
+    totalThumb += thumbUri.length;
+    fullEntries.push([id, fullUri]);
+    thumbEntries.push([id, thumbUri]);
+    console.log(id, fullJpg.length, 'bytes full,', thumbJpg.length, 'bytes thumb');
   }
-  const next = tsMap(g.varName, g.label, entries);
-  const cur = fs.readFileSync(filePath, 'utf8');
-  if (next !== cur) {
+
+  const next =
+    tsMap(g.varName, g.label, fullEntries, 'product photos') +
+    '\n' +
+    tsMap(g.thumbVar, g.label, thumbEntries, 'product thumbnails');
+  if (next !== src) {
     fs.writeFileSync(filePath, next);
     console.log('updated', filePath);
   }
 }
-console.log('ids with urls', Object.keys(photos).length, 'total photo data chars', total);
+console.log('ids with urls', Object.keys(photos).length);
+console.log('total full data chars', totalFull, 'total thumb data chars', totalThumb);

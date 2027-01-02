@@ -1,4 +1,4 @@
-/** Base64 product images for Apple items. Drawn for this site; no brand photos are used. */
+/** Base64 product photos for Apple items. */
 export const applePhotosD: Record<string, string> = {
   'IP-13': [
     'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjAwIj48ZGVmcz48cm',

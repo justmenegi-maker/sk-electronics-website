@@ -1,4 +1,4 @@
-/** Base64 product images for Redmi items. Drawn for this site; no brand photos are used. */
+/** Base64 product photos for Redmi items. */
 export const redmiPhotosB: Record<string, string> = {
   'RM-04': [
     'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjAwIj48ZGVmcz48cm',

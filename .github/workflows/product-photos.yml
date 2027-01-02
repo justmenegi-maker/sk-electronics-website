@@ -26,10 +26,11 @@ jobs:
         run: |
           git config user.name "Freebuff"
           git config user.email "cloud@freebuff.local"
+          git config http.postBuffer 524288000
           git add src/data/photos
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git commit -m "Embed photo-realistic product photos as base64"
-          git push
+          git push origin HEAD:main

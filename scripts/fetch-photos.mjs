@@ -105,3 +105,4 @@ for (const [file, g] of Object.entries(groups)) {
 }
 console.log('ids with urls', Object.keys(photos).length);
 console.log('total full data chars', totalFull, 'total thumb data chars', totalThumb);
+// trigger

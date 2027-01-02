@@ -1,0 +1,35 @@
+name: Build product photo data
+
+on:
+  push:
+    paths:
+      - scripts/photo-urls.json
+      - scripts/fetch-photos.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install sharp
+        run: npm install --no-save sharp
+      - name: Fetch photos and write base64 data files
+        run: node scripts/fetch-photos.mjs
+      - name: Commit changed data files
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "cloud@freebuff.local"
+          git add src/data/photos
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Embed photo-realistic product photos as base64"
+          git push

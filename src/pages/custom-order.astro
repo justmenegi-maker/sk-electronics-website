@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, whatsappLink, telLink, prettyPhone } from '../data/site';
+
+const shops = site.shops;
+---
+
+<Base
+  title="Custom order — SK Electronics"
+  description="Ask SK Electronics to source an item we do not stock. Send a request on WhatsApp or call a shop."
+  current="custom"
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>Custom order</h1>
+      <p>
+        Do not see what you need? Tell us the item, brand and variant. We will check with our
+        suppliers and reply on WhatsApp or by phone.
+      </p>
+    </header>
+
+    <section class="shop-row" data-reveal>
+      <div class="shop-info">
+        <h2>Send your request</h2>
+        <form id="custom-form" class="prose" style="max-width: none;">
+          <div style="display: grid; gap: 12px;">
+            <label>
+              <span class="search-label" style="display: block; margin-bottom: 4px;">Item you need</span>
+              <input id="cf-item" type="text" required placeholder="e.g. Samsung Galaxy S25, 256 GB" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit;" />
+            </label>
+            <label>
+              <span class="search-label" style="display: block; margin-bottom: 4px;">Brand (optional)</span>
+              <input id="cf-brand" type="text" placeholder="e.g. Samsung" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit;" />
+            </label>
+            <label>
+              <span class="search-label" style="display: block; margin-bottom: 4px;">Variant / details (optional)</span>
+              <input id="cf-variant" type="text" placeholder="e.g. 12 GB RAM, black" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit;" />
+            </label>
+            <label>
+              <span class="search-label" style="display: block; margin-bottom: 4px;">Shop</span>
+              <select id="cf-shop" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit;">
+                {shops.map((s) => (
+                  <option value={s.id}>{s.name} — {s.address}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span class="search-label" style="display: block; margin-bottom: 4px;">Extra note (optional)</span>
+              <textarea id="cf-note" rows="3" placeholder="Any other detail" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit; resize: vertical;"></textarea>
+            </label>
+          </div>
+          <div class="shop-actions" style="margin-top: 16px;">
+            <button class="btn" type="submit">Send on WhatsApp</button>
+            <a class="btn btn-secondary" id="cf-call" href="#">Call shop</a>
+          </div>
+          <p class="dialog-note">A booking is confirmed only after the shop replies. No online payment.</p>
+        </form>
+      </div>
+      <div class="shop-info">
+        <h2>How it works</h2>
+        <ol class="steps" style="grid-template-columns: 1fr;">
+          <li>
+            <h3>Tell us what you need</h3>
+            <p>Fill the form and send it on WhatsApp.</p>
+          </li>
+          <li>
+            <h3>We check stock and price</h3>
+            <p>The shop replies with availability and the price.</p>
+          </li>
+          <li>
+            <h3>Collect from the shop</h3>
+            <p>Come to the shop to see and collect the item.</p>
+          </li>
+        </ol>
+        <p class="info-band" style="margin-top: 16px;">
+          No home delivery. Items are collected from the shop.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script define:vars={{ shops: shops.map((s) => ({ id: s.id, phone: s.phone, whatsapp: s.whatsapp, name: s.name })) }}>
+    const form = document.getElementById('custom-form') as HTMLFormElement;
+    const shopSel = document.getElementById('cf-shop') as HTMLSelectElement;
+    const callLink = document.getElementById('cf-call') as HTMLAnchorElement;
+
+    function shopById(id) {
+      return shops.find((s) => s.id === id);
+    }
+
+    function updateCall() {
+      const s = shopById(shopSel.value);
+      if (!s) return;
+      const digits = s.phone.replace(/[^\\d+]/g, '');
+      callLink.href = digits ? `tel:${digits}` : '#';
+      callLink.textContent = `Call ${s.name}`;
+    }
+
+    // Pre-select category from query string if present.
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('category');
+    if (cat) {
+      const itemInput = document.getElementById('cf-item') as HTMLInputElement;
+      if (itemInput && !itemInput.value) {
+        itemInput.placeholder = `Item you need (from ${cat})`;
+      }
+    }
+
+    shopSel.addEventListener('change', updateCall);
+    updateCall();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = (document.getElementById('cf-item') as HTMLInputElement).value.trim();
+      const brand = (document.getElementById('cf-brand') as HTMLInputElement).value.trim();
+      const variant = (document.getElementById('cf-variant') as HTMLInputElement).value.trim();
+      const note = (document.getElementById('cf-note') as HTMLTextAreaElement).value.trim();
+      const s = shopById(shopSel.value);
+      if (!item || !s) return;
+      const lines = [`Hello SK Electronics ${s.name}, I would like to request a custom order.`];
+      lines.push(`Item: ${item}`);
+      if (brand) lines.push(`Brand: ${brand}`);
+      if (variant) lines.push(`Variant / details: ${variant}`);
+      if (note) lines.push(`Note: ${note}`);
+      lines.push('Please check availability and price. Thank you.');
+      const text = lines.join('\\n');
+      const digits = s.whatsapp.replace(/\\D/g, '');
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener');
+    });
+  </script>
+</Base>

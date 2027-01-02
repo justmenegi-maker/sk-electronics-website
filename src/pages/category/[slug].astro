@@ -106,6 +106,13 @@ const missingPhotos = items.filter((i) => !hasRealPhoto(i)).length;
         )}
       </>
     )}
+    <div class="info-band" style="margin-top: 24px;">
+      Looking for something we do not stock yet? Ask for a custom order and we will check with our
+      suppliers.
+      <div class="shop-actions" style="margin-top: 12px;">
+        <a class="btn" href={`/custom-order/?category=${category.slug}`}>Request a custom order</a>
+      </div>
+    </div>
   </div>
 </Base>
 
